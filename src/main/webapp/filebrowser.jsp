@@ -32,6 +32,9 @@
 </head>
 <body>
   <div>Сгенерировано: <%= fmt.format(generatedAt) %></div>
+  <form action="logout" method="get">
+        <button type="submit">Выход</button>
+  </form>
   <h1>Текущий путь: <%= path %></h1>
   <% if (parent != null) {
        String encodedParent = URLEncoder.encode(parent.getAbsolutePath(), "UTF-8");
@@ -64,8 +67,8 @@
           <td><%= size %></td>
           <td><%= lastModified %></td>
         </tr>
-    <%      } // for
-        } // if
+    <%      }
+        }
     %>
   </table>
 </body>
