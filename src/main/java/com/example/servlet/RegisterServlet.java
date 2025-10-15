@@ -1,5 +1,7 @@
 package com.example.servlet;
 
+import com.example.dao.UserDAO;
+import com.example.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -12,6 +14,8 @@ import java.io.IOException;
 
 @WebServlet("/register")
 public class RegisterServlet extends HttpServlet {
+    private UserDAO userDAO = new UserDAO();
+
     private static final String BASE_DIR = "C:/Student/filemanager/";
 
     @Override
@@ -25,29 +29,18 @@ public class RegisterServlet extends HttpServlet {
         String password = req.getParameter("password");
         String email = req.getParameter("email");
 
-        if (login == null || login.isBlank() || password == null || password.isBlank() || email == null || email.isBlank()) {
-            req.setAttribute("error", "Все поля обязательны");
+        User user = new User();
+        user.setLogin(login);
+        user.setPassword(password);
+        user.setEmail(email);
+
+        try {
+            userDAO.save(user);
+            new File("C:/Student/filemanager/" + login).mkdir();
+            resp.sendRedirect("login");
+        } catch (Exception e){
+            req.setAttribute("error", "Пользователь с таким логином уже существует или ошибка при сохранении");
             req.getRequestDispatcher("/register.jsp").forward(req, resp);
         }
-
-        if(LoginServlet.USERS.containsKey(login)){
-            req.setAttribute("error", "Пользователь уже существует");
-            req.getRequestDispatcher("/register.jsp").forward(req, resp);
-        }
-
-        LoginServlet.USERS.put(login,password);
-        LoginServlet.EMAILS.put(login,email);
-
-        File userDir = new File(BASE_DIR + login);
-        if(!userDir.exists()){
-            userDir.mkdirs();
-        }
-
-        HttpSession session = req.getSession();
-        session.setAttribute("user", login);
-
-        resp.sendRedirect("filebrowser");
     }
-
-
 }

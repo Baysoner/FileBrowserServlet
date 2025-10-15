@@ -1,5 +1,7 @@
 package com.example.servlet;
 
+import com.example.dao.UserDAO;
+import com.example.model.User;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -13,13 +15,7 @@ import java.util.Map;
 
 @WebServlet("/login")
 public class LoginServlet extends HttpServlet {
-    public static final Map<String, String> USERS = new HashMap<>();
-    public static final Map<String, String> EMAILS = new HashMap<>();
-
-    static {
-        USERS.put("artem", "123");
-        USERS.put("test", "qwerty");
-    }
+    private UserDAO userDAO = new UserDAO();
 
     @Override
     protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
@@ -31,13 +27,20 @@ public class LoginServlet extends HttpServlet {
         String login = req.getParameter("login");
         String password = req.getParameter("password");
 
-        if (USERS.containsKey(login) && USERS.get(login).equals(password)) {
-            HttpSession session = req.getSession();
-            session.setAttribute("user", login);
+        try {
+            // Найдем всех пользователей с таким логином (пишем вспомогательный метод в UserDAO)
+            User user = userDAO.findByLogin(login);
 
-            resp.sendRedirect("filebrowser");
-        } else {
-            req.setAttribute("error", "Неверный логин или пароль");
+            if (user != null && user.getPassword().equals(password)) {
+                HttpSession session = req.getSession();
+                session.setAttribute("user", login);
+                resp.sendRedirect("filebrowser");
+            } else {
+                req.setAttribute("error", "Неверный логин или пароль");
+                req.getRequestDispatcher("/login.jsp").forward(req, resp);
+            }
+        } catch (Exception e) {
+            req.setAttribute("error", "Ошибка при проверке пользователя");
             req.getRequestDispatcher("/login.jsp").forward(req, resp);
         }
     }
